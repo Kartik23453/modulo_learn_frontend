@@ -2,12 +2,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { auth, type LoginResponse } from "../../api/auth";
 import { courses as coursesApi, type CourseProgress } from "../../api/courses";
+import { useTheme } from "../../context/ThemeContext";
 import ProgressRing from "../../components/ProgressRing";
 import CountdownTimer from "../../components/CountdownTimer";
 import MotivationalMessage from "../../components/MotivationalMessage";
 import PaceTracker from "../../components/PaceTracker";
 
 export default function Widget() {
+  const { theme, toggle } = useTheme();
   const { courseId } = useParams<{ courseId: string }>();
 
   const [progress, setProgress] = useState<CourseProgress | null>(null);
@@ -79,7 +81,16 @@ export default function Widget() {
   if (showLogin) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-[#f8f9ff] dark:bg-[#15161F] p-4">
-        <div className="glass-panel rounded-2xl p-6 w-full max-w-sm">
+        <div className="glass-panel rounded-2xl p-6 w-full max-w-sm relative">
+          <button
+            onClick={toggle}
+            className="absolute top-3 right-3 size-8 rounded-full flex items-center justify-center text-on-surface-variant/40 hover:text-[#6366f1] hover:bg-white/50 dark:hover:bg-white/5 transition-all cursor-pointer"
+            aria-label="Toggle theme"
+          >
+            <span className="material-symbols-outlined text-lg">
+              {theme === "light" ? "dark_mode" : "light_mode"}
+            </span>
+          </button>
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center size-12 rounded-xl bg-[#6366f1]/10 dark:bg-[#6366f1]/20 mb-3">
               <span className="material-symbols-outlined text-[#6366f1] text-2xl">lock</span>
@@ -158,7 +169,16 @@ export default function Widget() {
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-transparent p-4">
-      <div className="glass-panel rounded-2xl p-5 w-full max-w-[600px] shadow-lg dark:shadow-2xl">
+      <div className="glass-panel rounded-2xl p-5 w-full max-w-[600px] shadow-lg dark:shadow-2xl relative">
+        <button
+          onClick={toggle}
+          className="absolute top-2 right-2 size-8 rounded-full flex items-center justify-center text-on-surface-variant/30 hover:text-[#6366f1] hover:bg-white/50 dark:hover:bg-white/5 transition-all cursor-pointer z-10"
+          aria-label="Toggle theme"
+        >
+          <span className="material-symbols-outlined text-lg">
+            {theme === "light" ? "dark_mode" : "light_mode"}
+          </span>
+        </button>
         <div className="flex flex-row items-center gap-5">
           <div className="flex-shrink-0">
             <ProgressRing percentage={pct} size={100} strokeWidth={6} />
