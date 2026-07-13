@@ -109,13 +109,6 @@ export default function Player() {
       }
 
       if (targetIdx !== idx) {
-        // User seeked/scrubbed to a different position
-        if (targetIdx > idx) {
-          // Seeked forward — complete all skipped lectures
-          for (let i = idx; i < targetIdx; i++) {
-            handleCompleteRef.current?.(i);
-          }
-        }
         setCurrentLecture(targetIdx);
       } else {
         // Normal playback advance into next lecture
