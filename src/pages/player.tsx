@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { auth } from "../api/auth";
 import { courses as coursesApi, type CourseProgress } from "../api/courses";
@@ -30,10 +30,10 @@ function formatTime(seconds: number) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-function getYouTubeEmbedUrl(url?: string) {
+function getYouTubeVideoId(url?: string) {
   if (!url) return null;
   const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
-  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&autoplay=1` : null;
+  return match ? match[1] : null;
 }
 
 const LABELS = ["INITIALIZATION", "FOUNDATION", "CORE_PROCESS", "ADVANCED", "INTEGRATION", "MASTERY", "PHYSICS_LAYER", "MEMORY_MANAGEMENT", "OPTIMIZATION", "DEPLOYMENT"];
@@ -47,6 +47,62 @@ export default function Player() {
   const [courseData, setCourseData] = useState<StoredCourse | null>(null);
   const [currentLecture, setCurrentLecture] = useState(0);
   const [completing, setCompleting] = useState(false);
+  const [ytReady, setYtReady] = useState(false);
+
+  const playerRef = useRef<YT.Player | null>(null);
+  const completionTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const currentLectureRef = useRef(0);
+  const lecturesRef = useRef<StoredLecture[]>([]);
+  const handleCompleteRef = useRef<(index: number) => Promise<void> | undefined>(undefined);
+
+  const lectures = courseData?.lectures ?? [];
+  const completedCount = progress?.completedLectures ?? 0;
+  const lectureCount = progress?.totalLectures ?? lectures.length;
+  const pct = progress?.percentage ?? 0;
+  const status = getStatus(pct, progress?.deadline ?? null);
+  const videoId = getYouTubeVideoId(courseData?.url);
+
+  currentLectureRef.current = currentLecture;
+  lecturesRef.current = lectures;
+
+  const handleComplete = useCallback(async (index: number) => {
+    const token = localStorage.getItem("token")!;
+    setCompleting(true);
+    try {
+      await coursesApi.completeLecture(courseId!, index, token);
+      const updated = await coursesApi.progress(courseId!, token);
+      setProgress(updated);
+    } catch {
+
+    } finally {
+      setCompleting(false);
+    }
+  }, [courseId]);
+
+  handleCompleteRef.current = handleComplete;
+
+  const stopCompletionPolling = useCallback(() => {
+    if (completionTimerRef.current !== null) {
+      clearInterval(completionTimerRef.current);
+      completionTimerRef.current = null;
+    }
+  }, []);
+
+  const startCompletionPolling = useCallback(() => {
+    stopCompletionPolling();
+    completionTimerRef.current = setInterval(() => {
+      const player = playerRef.current;
+      if (!player || typeof player.getCurrentTime !== "function") return;
+      const currentTime = player.getCurrentTime();
+      const idx = currentLectureRef.current;
+      const lecs = lecturesRef.current;
+      const nextIdx = idx + 1;
+      if (nextIdx < lecs.length && currentTime >= lecs[nextIdx].duration) {
+        handleCompleteRef.current?.(idx);
+        setCurrentLecture(nextIdx);
+      }
+    }, 1000);
+  }, [stopCompletionPolling]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -77,19 +133,64 @@ export default function Player() {
       .finally(() => setLoading(false));
   }, [navigate, courseId]);
 
-  const handleComplete = useCallback(async (index: number) => {
-    const token = localStorage.getItem("token")!;
-    setCompleting(true);
-    try {
-      await coursesApi.completeLecture(courseId!, index, token);
-      const updated = await coursesApi.progress(courseId!, token);
-      setProgress(updated);
-    } catch {
-      // Silently fail — lecture data is persistent
-    } finally {
-      setCompleting(false);
+  useEffect(() => {
+    if (typeof window.YT === "undefined" || typeof window.YT.Player === "undefined") {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      const firstScriptTag = document.getElementsByTagName("script")[0];
+      firstScriptTag?.parentNode?.insertBefore(tag, firstScriptTag);
+      (window as Window & { onYouTubeIframeAPIReady?: () => void }).onYouTubeIframeAPIReady = () => setYtReady(true);
+    } else {
+      setYtReady(true);
     }
-  }, [courseId]);
+  }, []);
+
+  useEffect(() => {
+    if (!ytReady || !videoId || playerRef.current) return;
+    playerRef.current = new YT.Player("youtube-player", {
+      videoId,
+      playerVars: {
+        rel: 0,
+        autoplay: 1,
+        controls: 1,
+        modestbranding: 1,
+      },
+      events: {
+        onStateChange: (event: YT.OnStateChangeEvent) => {
+          if (event.data === YT.PlayerState.PLAYING) {
+            startCompletionPolling();
+          } else if (event.data === YT.PlayerState.PAUSED) {
+            stopCompletionPolling();
+          } else if (event.data === YT.PlayerState.ENDED) {
+            stopCompletionPolling();
+            const lastIndex = lectures.length - 1;
+            if (lastIndex >= 0) {
+              handleComplete(lastIndex);
+            }
+          }
+        },
+      },
+    });
+  }, [ytReady, videoId]);
+
+  useEffect(() => {
+    return () => {
+      stopCompletionPolling();
+      if (playerRef.current && playerRef.current.destroy) {
+        playerRef.current.destroy();
+        playerRef.current = null;
+      }
+    };
+  }, [stopCompletionPolling]);
+
+  const handleTimestampClick = useCallback((index: number) => {
+    setCurrentLecture(index);
+    const player = playerRef.current;
+    if (player && typeof player.seekTo === "function") {
+      player.seekTo(lectures[index].duration, true);
+      player.playVideo();
+    }
+  }, [lectures]);
 
   if (loading) {
     return (
@@ -98,13 +199,6 @@ export default function Player() {
       </div>
     );
   }
-
-  const lectures = courseData?.lectures ?? [];
-  const lectureCount = progress?.totalLectures ?? lectures.length;
-  const completedCount = progress?.completedLectures ?? 0;
-  const pct = progress?.percentage ?? 0;
-  const status = getStatus(pct, progress?.deadline ?? null);
-  const embedUrl = getYouTubeEmbedUrl(courseData?.url);
 
   return (
     <div className="min-h-screen flex flex-col bg-background dark:bg-background text-on-background dark:text-on-background selection:bg-primary/30">
@@ -148,14 +242,8 @@ export default function Player() {
           <div className="lg:col-span-8 flex flex-col gap-md">
             <div className="glass-panel p-2 rounded-xl neu-flat">
               <div className="relative aspect-video rounded-lg overflow-hidden bg-indigo-950 group">
-                {embedUrl ? (
-                  <iframe
-                    src={embedUrl}
-                    className="w-full h-full absolute inset-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    title={lectures[currentLecture]?.title ?? "Course Video"}
-                  />
+                {videoId ? (
+                  <div id="youtube-player" className="w-full h-full absolute inset-0" />
                 ) : (
                   <>
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/30 transition-all z-10">
@@ -251,7 +339,7 @@ export default function Player() {
                 return (
                   <button
                     key={i}
-                    onClick={() => { setCurrentLecture(i); if (!isCompleted) handleComplete(i); }}
+                    onClick={() => handleTimestampClick(i)}
                     className={`w-full text-left p-md transition-colors flex gap-4 items-start ${
                       isActive
                         ? "bg-primary/10 border-l-4 border-primary"
