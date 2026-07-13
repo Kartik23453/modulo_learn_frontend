@@ -119,6 +119,9 @@ export default function Home() {
             <Link to="/courses" className="font-body-md font-medium text-on-surface-variant dark:text-on-surface-variant/70 hover:text-[#6366f1] dark:hover:text-on-surface transition-colors">
               Courses
             </Link>
+            <Link to="/analytics" className="font-body-md font-medium text-on-surface-variant dark:text-on-surface-variant/70 hover:text-[#6366f1] dark:hover:text-on-surface transition-colors">
+              Analytics
+            </Link>
           </nav>
         </div>
         <div className="flex items-center gap-6">
@@ -294,10 +297,10 @@ export default function Home() {
           <span className="material-symbols-outlined text-2xl">menu_book</span>
           <span className="font-label-caps text-[9px] mt-1 font-bold">COURSES</span>
         </Link>
-        <a className="flex flex-col items-center justify-center text-on-surface-variant/60 dark:text-on-surface-variant/50" href="#">
-          <span className="material-symbols-outlined text-2xl">query_stats</span>
-          <span className="font-label-caps text-[9px] mt-1 font-bold">DATA</span>
-        </a>
+        <Link to="/analytics" className="flex flex-col items-center justify-center text-on-surface-variant/60 dark:text-on-surface-variant/50">
+          <span className="material-symbols-outlined text-2xl">analytics</span>
+          <span className="font-label-caps text-[9px] mt-1 font-bold">ANALYTICS</span>
+        </Link>
         <a className="flex flex-col items-center justify-center text-on-surface-variant/60 dark:text-on-surface-variant/50" href="#">
           <span className="material-symbols-outlined text-2xl">person</span>
           <span className="font-label-caps text-[9px] mt-1 font-bold">USER</span>

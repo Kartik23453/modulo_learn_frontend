@@ -266,6 +266,7 @@ export default function Player() {
           <div className="hidden md:flex gap-10">
             <Link to="/" className="text-on-surface-variant/60 dark:text-body/60 font-medium hover:text-[#6366f1] dark:hover:text-primary transition-colors">Dashboard</Link>
             <Link to="/courses" className="text-on-surface dark:text-heading font-semibold relative after:absolute after:bottom-[-8px] after:left-0 after:w-full after:h-0.5 after:bg-[#6366f1]">Courses</Link>
+            <Link to="/analytics" className="text-on-surface-variant/60 dark:text-body/60 font-medium hover:text-[#6366f1] dark:hover:text-primary transition-colors">Analytics</Link>
           </div>
         </div>
         <div className="flex items-center gap-6">

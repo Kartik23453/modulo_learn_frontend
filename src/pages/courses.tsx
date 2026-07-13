@@ -134,6 +134,7 @@ export default function Courses() {
           <div className="hidden md:flex gap-10">
             <Link to="/" className="text-on-surface-variant/60 dark:text-body/60 font-medium hover:text-[#6366f1] dark:hover:text-primary transition-colors">Dashboard</Link>
             <Link to="/courses" className="text-on-surface dark:text-heading font-semibold relative after:absolute after:bottom-[-8px] after:left-0 after:w-full after:h-0.5 after:bg-[#6366f1]">Courses</Link>
+            <Link to="/analytics" className="text-on-surface-variant/60 dark:text-body/60 font-medium hover:text-[#6366f1] dark:hover:text-primary transition-colors">Analytics</Link>
           </div>
         </div>
         <div className="flex items-center gap-6">
@@ -231,10 +232,10 @@ export default function Courses() {
           <span className="material-symbols-outlined">menu_book</span>
           <span className="text-[9px] font-bold mt-1 uppercase tracking-tighter">Courses</span>
         </Link>
-        <a className="flex flex-col items-center justify-center text-on-surface-variant/40 dark:text-body/40">
-          <span className="material-symbols-outlined">query_stats</span>
-          <span className="text-[9px] font-bold mt-1 uppercase tracking-tighter">Status</span>
-        </a>
+        <Link to="/analytics" className="flex flex-col items-center justify-center text-on-surface-variant/40 dark:text-body/40">
+          <span className="material-symbols-outlined">analytics</span>
+          <span className="text-[9px] font-bold mt-1 uppercase tracking-tighter">Analytics</span>
+        </Link>
         <a className="flex flex-col items-center justify-center text-on-surface-variant/40 dark:text-body/40">
           <span className="material-symbols-outlined">person</span>
           <span className="text-[9px] font-bold mt-1 uppercase tracking-tighter">Profile</span>
