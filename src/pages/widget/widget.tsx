@@ -84,7 +84,7 @@ export default function Widget() {
         <div className="glass-panel rounded-2xl p-6 w-full max-w-sm relative">
           <button
             onClick={toggle}
-            className="absolute top-3 right-3 size-8 rounded-full flex items-center justify-center text-on-surface-variant/40 hover:text-[#6366f1] hover:bg-white/50 dark:hover:bg-white/5 transition-all cursor-pointer"
+            className="absolute bottom-3 right-3 size-8 rounded-full flex items-center justify-center text-on-surface-variant/40 hover:text-[#6366f1] hover:bg-white/50 dark:hover:bg-white/5 transition-all cursor-pointer"
             aria-label="Toggle theme"
           >
             <span className="material-symbols-outlined text-lg">
@@ -169,10 +169,10 @@ export default function Widget() {
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-transparent p-4">
-      <div className="glass-panel rounded-2xl p-5 w-full max-w-[600px] shadow-lg dark:shadow-2xl relative">
+      <div className="glass-panel rounded-2xl p-5 pb-12 w-full max-w-[600px] shadow-lg dark:shadow-2xl relative">
         <button
           onClick={toggle}
-          className="absolute top-2 right-2 size-8 rounded-full flex items-center justify-center text-on-surface-variant/30 hover:text-[#6366f1] hover:bg-white/50 dark:hover:bg-white/5 transition-all cursor-pointer z-10"
+          className="absolute bottom-2 right-2 size-8 rounded-full flex items-center justify-center text-on-surface-variant/30 hover:text-[#6366f1] hover:bg-white/50 dark:hover:bg-white/5 transition-all cursor-pointer z-10"
           aria-label="Toggle theme"
         >
           <span className="material-symbols-outlined text-lg">
