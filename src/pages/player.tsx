@@ -403,28 +403,11 @@ export default function Player() {
                 );
               })}
             </div>
-            <div className="p-md bg-black/30">
-              <button className="w-full neu-button bg-primary text-white font-bold text-[10px] py-4 rounded-xl hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 uppercase tracking-[0.2em] cursor-pointer">
-                Pull Assets from Server
-                <span className="material-symbols-outlined text-sm">database</span>
-              </button>
-            </div>
           </aside>
         </div>
       </main>
 
-      <footer className="fixed bottom-0 w-full z-50 h-10 glass-panel border-t border-white/5 overflow-hidden flex items-center">
-        <div className="marquee w-full">
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">System Stable // All Services Operational</span>
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">User: Indigo_Admin_42</span>
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">Throughput: 1.2 TB/S</span>
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">Neural Sync: 100%</span>
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">System Stable // All Services Operational</span>
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">User: Indigo_Admin_42</span>
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">Throughput: 1.2 TB/S</span>
-          <span className="text-[10px] font-bold text-primary/60 mx-12 uppercase tracking-widest">Neural Sync: 100%</span>
-        </div>
-      </footer>
+
     </div>
   );
 }
