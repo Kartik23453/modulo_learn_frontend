@@ -69,7 +69,7 @@ export default function Widget() {
 
   if (loading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#f8f9ff] dark:bg-[#15161F]">
+      <div className="min-h-dvh flex items-center justify-center bg-white dark:bg-[#191919]">
         <div className="flex flex-col items-center gap-3">
           <span className="material-symbols-outlined animate-spin text-[#6366f1] text-3xl">progress_activity</span>
           <p className="text-xs text-on-surface-variant/50">Loading...</p>
@@ -80,7 +80,7 @@ export default function Widget() {
 
   if (showLogin) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#f8f9ff] dark:bg-[#15161F] p-4">
+      <div className="min-h-dvh flex items-center justify-center bg-white dark:bg-[#191919] p-4">
         <div className="glass-panel rounded-2xl p-6 w-full max-w-sm relative">
           <button
             onClick={toggle}
@@ -153,7 +153,7 @@ export default function Widget() {
 
   if (error || !progress) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#f8f9ff] dark:bg-[#15161F] p-4">
+      <div className="min-h-dvh flex items-center justify-center bg-white dark:bg-[#191919] p-4">
         <div className="text-center">
           <span className="material-symbols-outlined text-4xl text-red-400 mb-2">error_outline</span>
           <p className="text-sm text-on-surface-variant">{error || "Course not found"}</p>
@@ -168,7 +168,7 @@ export default function Widget() {
   const deadline = progress.deadline;
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-[#f8f9ff] dark:bg-[#15161F] p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-white dark:bg-[#191919] p-4">
       <div className="glass-panel rounded-2xl p-5 pb-12 w-full max-w-[600px] shadow-lg dark:shadow-2xl relative">
         <button
           onClick={toggle}
