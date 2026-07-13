@@ -54,6 +54,7 @@ export default function Player() {
   const currentLectureRef = useRef(0);
   const lecturesRef = useRef<StoredLecture[]>([]);
   const handleCompleteRef = useRef<(index: number) => Promise<void> | undefined>(undefined);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const lectures = courseData?.lectures ?? [];
   const completedCount = progress?.completedLectures ?? 0;
@@ -193,6 +194,12 @@ export default function Player() {
       },
     });
   }, [ytReady, videoId]);
+
+  useEffect(() => {
+    if (!scrollRef.current) return;
+    const active = scrollRef.current.querySelector("[data-active=true]");
+    active?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [currentLecture]);
 
   useEffect(() => {
     return () => {
@@ -349,7 +356,7 @@ export default function Player() {
               <h2 className="text-xs font-bold text-primary tracking-widest uppercase">Curriculum Data</h2>
               <span className="text-[10px] font-bold text-primary bg-primary/20 px-2 py-1 rounded-full border border-primary/20">{completedCount}/{lectureCount} MODULES</span>
             </div>
-            <div className="overflow-y-auto cyber-scrollbar max-h-[500px]">
+            <div ref={scrollRef} className="overflow-y-auto cyber-scrollbar max-h-[500px]">
               {lectures.length === 0 ? (
                 <div className="p-md text-center text-on-background/40 text-xs">
                   Lecture data unavailable
@@ -360,6 +367,7 @@ export default function Player() {
                 return (
                   <button
                     key={i}
+                    data-active={isActive || undefined}
                     onClick={() => handleTimestampClick(i)}
                     className={`w-full text-left p-md transition-colors flex gap-4 items-start ${
                       isActive
