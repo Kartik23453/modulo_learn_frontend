@@ -108,26 +108,26 @@ export default function Player() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background dark:bg-background text-on-background dark:text-on-background selection:bg-primary/30">
-      <header className="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 glass-panel border-b border-white/5">
-        <div className="text-xl font-extrabold tracking-tighter text-primary flex items-center gap-2">
-          <span className="w-2.5 h-2.5 bg-primary rounded-full"></span>
-          MODULO_LEARN
+      <nav className="fixed top-0 w-full z-50 flex justify-between items-center px-6 md:px-16 py-5 bg-[#E8E9F3]/60 dark:bg-[#15161F]/60 backdrop-blur-xl border-b border-black/5 dark:border-white/5">
+        <div className="flex items-center gap-12">
+          <Link to="/" className="text-2xl font-extrabold tracking-tighter indigo-gradient-text">MODULO_LEARN</Link>
+          <div className="hidden md:flex gap-10">
+            <Link to="/" className="text-on-surface-variant/60 dark:text-body/60 font-medium hover:text-[#6366f1] dark:hover:text-primary transition-colors">Dashboard</Link>
+            <Link to="/courses" className="text-on-surface dark:text-heading font-semibold relative after:absolute after:bottom-[-8px] after:left-0 after:w-full after:h-0.5 after:bg-[#6366f1]">Courses</Link>
+          </div>
         </div>
-        <nav className="hidden md:flex gap-gutter items-center">
-          <Link to="/" className="text-xs font-bold text-on-background/60 hover:text-primary transition-all uppercase tracking-wider">Dashboard</Link>
-          <Link to="/courses" className="text-xs font-bold text-primary border-b-2 border-primary pb-1 uppercase tracking-wider">Courses</Link>
-          <a className="text-xs font-bold text-on-background/60 hover:text-primary transition-all uppercase tracking-wider" href="#">Analytics</a>
-        </nav>
-        <div className="flex items-center gap-sm">
-          <span className="material-symbols-outlined text-on-background/60 cursor-pointer hover:text-primary transition-all text-xl">qr_code_2</span>
+        <div className="flex items-center gap-6">
+          <button className="neumorphic-button p-2 dark:p-2.5 flex items-center justify-center text-on-surface-variant/70 dark:text-body/70 hover:text-[#6366f1] cursor-pointer">
+            <span className="material-symbols-outlined">notifications</span>
+          </button>
           <button
             onClick={() => { localStorage.removeItem("token"); localStorage.removeItem("uid"); localStorage.removeItem("remember"); navigate("/login", { replace: true }); }}
-            className="material-symbols-outlined text-on-background/60 cursor-pointer hover:text-primary transition-all text-xl"
+            className="neumorphic-button p-2 dark:p-2.5 flex items-center justify-center text-on-surface-variant/70 dark:text-body/70 hover:text-[#6366f1] cursor-pointer"
           >
-            account_circle
+            <span className="material-symbols-outlined">logout</span>
           </button>
         </div>
-      </header>
+      </nav>
 
       <main className="pt-28 pb-24 px-margin-mobile md:px-margin-desktop min-h-screen flex flex-col gap-md max-w-[1440px] mx-auto w-full">
         <div className="flex flex-col gap-xs mb-sm">
