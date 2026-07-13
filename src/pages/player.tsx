@@ -96,10 +96,33 @@ export default function Player() {
       const currentTime = player.getCurrentTime();
       const idx = currentLectureRef.current;
       const lecs = lecturesRef.current;
-      const nextIdx = idx + 1;
-      if (nextIdx < lecs.length && currentTime >= lecs[nextIdx].duration) {
-        handleCompleteRef.current?.(idx);
-        setCurrentLecture(nextIdx);
+      if (lecs.length === 0) return;
+
+      // Find which lecture the current playhead position maps to
+      let targetIdx = 0;
+      for (let i = lecs.length - 1; i >= 0; i--) {
+        if (currentTime >= lecs[i].duration) {
+          targetIdx = i;
+          break;
+        }
+      }
+
+      if (targetIdx !== idx) {
+        // User seeked/scrubbed to a different position
+        if (targetIdx > idx) {
+          // Seeked forward — complete all skipped lectures
+          for (let i = idx; i < targetIdx; i++) {
+            handleCompleteRef.current?.(i);
+          }
+        }
+        setCurrentLecture(targetIdx);
+      } else {
+        // Normal playback advance into next lecture
+        const nextIdx = idx + 1;
+        if (nextIdx < lecs.length && currentTime >= lecs[nextIdx].duration) {
+          handleCompleteRef.current?.(idx);
+          setCurrentLecture(nextIdx);
+        }
       }
     }, 1000);
   }, [stopCompletionPolling]);
@@ -157,10 +180,8 @@ export default function Player() {
       },
       events: {
         onStateChange: (event: YT.OnStateChangeEvent) => {
-          if (event.data === YT.PlayerState.PLAYING) {
+          if (event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.PAUSED) {
             startCompletionPolling();
-          } else if (event.data === YT.PlayerState.PAUSED) {
-            stopCompletionPolling();
           } else if (event.data === YT.PlayerState.ENDED) {
             stopCompletionPolling();
             const lastIndex = lectures.length - 1;
