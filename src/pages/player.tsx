@@ -36,7 +36,35 @@ function getYouTubeVideoId(url?: string) {
   return match ? match[1] : null;
 }
 
+interface TimeRemaining {
+  months: number; weeks: number; days: number;
+  hours: number; minutes: number; seconds: number;
+}
+
+function getRemaining(deadline: string): TimeRemaining | null {
+  const total = new Date(deadline).getTime() - Date.now();
+  if (total <= 0) return null;
+  const totalDays = Math.floor(total / 86400000);
+  return {
+    months: Math.floor(totalDays / 30),
+    weeks: Math.floor((totalDays % 30) / 7),
+    days: (totalDays % 30) % 7,
+    hours: Math.floor((total / 3600000) % 24),
+    minutes: Math.floor((total / 60000) % 60),
+    seconds: Math.floor((total / 1000) % 60),
+  };
+}
+
 const LABELS = ["INITIALIZATION", "FOUNDATION", "CORE_PROCESS", "ADVANCED", "INTEGRATION", "MASTERY", "PHYSICS_LAYER", "MEMORY_MANAGEMENT", "OPTIMIZATION", "DEPLOYMENT"];
+
+function CountdownUnit({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex items-baseline gap-0.5">
+      <span className="text-lg font-extrabold text-primary tabular-nums">{value.toString().padStart(2, "0")}</span>
+      <span className="text-[9px] font-bold text-on-background/40 uppercase tracking-widest">{label}</span>
+    </div>
+  );
+}
 
 export default function Player() {
   const navigate = useNavigate();
@@ -48,6 +76,7 @@ export default function Player() {
   const [currentLecture, setCurrentLecture] = useState(0);
   const [completing, setCompleting] = useState(false);
   const [ytReady, setYtReady] = useState(false);
+  const [remaining, setRemaining] = useState<TimeRemaining | null>(null);
 
   const playerRef = useRef<YT.Player | null>(null);
   const completionTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -195,6 +224,14 @@ export default function Player() {
   }, [currentLecture]);
 
   useEffect(() => {
+    if (!progress?.deadline) { setRemaining(null); return; }
+    const tick = () => setRemaining(getRemaining(progress.deadline!));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [progress?.deadline]);
+
+  useEffect(() => {
     return () => {
       stopCompletionPolling();
       if (playerRef.current && playerRef.current.destroy) {
@@ -295,7 +332,8 @@ export default function Player() {
               </div>
             </div>
 
-            <div className="glass-panel p-md rounded-xl neu-flat flex flex-col justify-between group">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+              <div className="glass-panel p-md rounded-xl neu-flat flex flex-col justify-between group">
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="text-[10px] font-bold text-on-background/50 uppercase tracking-widest mb-1">Target Completion</p>
@@ -309,14 +347,31 @@ export default function Player() {
                     <span className="material-symbols-outlined text-2xl">schedule</span>
                   </div>
                 </div>
-                <div className="mt-6">
-                  <div className="text-[11px] font-medium text-on-background/70 bg-black/20 p-2 rounded-lg border border-white/5 flex items-center gap-2">
-                    <span className="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
-                    Optimization: <span className="font-bold text-primary">+12% vs standard</span>
+              </div>
+              <div className="glass-panel p-md rounded-xl neu-flat flex flex-col justify-between group">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-[10px] font-bold text-on-background/50 uppercase tracking-widest mb-1">Time Remaining</p>
+                    {remaining ? (
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
+                        <CountdownUnit value={remaining.months} label="Mths" />
+                        <CountdownUnit value={remaining.weeks} label="Wks" />
+                        <CountdownUnit value={remaining.days} label="Days" />
+                        <CountdownUnit value={remaining.hours} label="Hrs" />
+                        <CountdownUnit value={remaining.minutes} label="Min" />
+                        <CountdownUnit value={remaining.seconds} label="Sec" />
+                      </div>
+                    ) : (
+                      <h3 className="text-2xl font-extrabold text-red-500">OVERDUE</h3>
+                    )}
+                  </div>
+                  <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center text-primary border border-primary/20">
+                    <span className="material-symbols-outlined text-2xl">hourglass_bottom</span>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
 
           <aside className="lg:col-span-4 glass-panel rounded-xl flex flex-col border border-white/10 overflow-hidden neu-flat">
             <div className="p-md border-b border-white/10 flex justify-between items-center bg-black/20">
