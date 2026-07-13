@@ -1,22 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
+import { auth, type LoginResponse } from "../../api/auth";
 import { courses as coursesApi, type CourseProgress } from "../../api/courses";
 import ProgressRing from "../../components/ProgressRing";
 import CountdownTimer from "../../components/CountdownTimer";
 import MotivationalMessage from "../../components/MotivationalMessage";
 import PaceTracker from "../../components/PaceTracker";
-
-interface StoredLecture {
-  title: string;
-  duration: number;
-}
-
-interface StoredCourse {
-  title: string;
-  url?: string;
-  thumbnail?: string;
-  lectures: StoredLecture[];
-}
 
 export default function Widget() {
   const { courseId } = useParams<{ courseId: string }>();
@@ -25,39 +14,56 @@ export default function Widget() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [showLogin, setShowLogin] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [sessionUid, setSessionUid] = useState<string | null>(null);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const urlToken = params.get("token");
     const urlUid = params.get("uid");
 
-    const token = urlToken || localStorage.getItem("token");
-    const uid = urlUid || localStorage.getItem("uid");
+    const token = urlToken || localStorage.getItem("token") || sessionToken;
+    const uid = urlUid || localStorage.getItem("uid") || sessionUid;
 
     if (!token || !uid || !courseId) {
-      setError("Authentication required");
+      setShowLogin(true);
       setLoading(false);
       return;
     }
 
-    Promise.all([
-      coursesApi.progress(courseId, token),
-      new Promise<StoredCourse | null>((resolve) => {
-        try {
-          const raw = localStorage.getItem(`course_${courseId}`);
-          resolve(raw ? JSON.parse(raw) : null);
-        } catch {
-          resolve(null);
-        }
-      }),
-    ])
-      .then(([p]) => {
-        setProgress(p);
-      })
+    coursesApi.progress(courseId, token)
+      .then(setProgress)
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load course");
+        if (err.message?.includes("401") || err.message?.includes("token") || err.message?.includes("expired")) {
+          setShowLogin(true);
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to load course");
+        }
       })
       .finally(() => setLoading(false));
-  }, [courseId]);
+  }, [courseId, sessionToken, sessionUid]);
+
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    setAuthLoading(true);
+    try {
+      const res: LoginResponse = await auth.login({ email, password });
+      setSessionToken(res.token);
+      setSessionUid(res.uid);
+      setShowLogin(false);
+      setLoading(true);
+    } catch (err: unknown) {
+      setAuthError(err instanceof Error ? err.message : "Authentication failed");
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -65,6 +71,70 @@ export default function Widget() {
         <div className="flex flex-col items-center gap-3">
           <span className="material-symbols-outlined animate-spin text-[#6366f1] text-3xl">progress_activity</span>
           <p className="text-xs text-on-surface-variant/50">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (showLogin) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-[#f8f9ff] dark:bg-[#15161F] p-4">
+        <div className="glass-panel rounded-2xl p-6 w-full max-w-sm">
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center justify-center size-12 rounded-xl bg-[#6366f1]/10 dark:bg-[#6366f1]/20 mb-3">
+              <span className="material-symbols-outlined text-[#6366f1] text-2xl">lock</span>
+            </div>
+            <h2 className="text-base font-bold text-on-surface dark:text-heading">Authentication Required</h2>
+            <p className="text-xs text-on-surface-variant/70 mt-1">Sign in to view your course widget</p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="neu-pressed dark:neumorphic-well rounded-xl flex items-center px-3 py-1 group">
+              <span className="material-symbols-outlined text-outline group-focus-within:text-primary mr-2 text-lg transition-colors">alternate_email</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email"
+                className="bg-transparent border-none focus:ring-0 w-full py-2.5 px-1 text-sm text-on-surface placeholder:text-outline/60 outline-none"
+                required
+              />
+            </div>
+
+            <div className="neu-pressed dark:neumorphic-well rounded-xl flex items-center px-3 py-1 group">
+              <span className="material-symbols-outlined text-outline group-focus-within:text-primary mr-2 text-lg transition-colors">lock</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className="bg-transparent border-none focus:ring-0 w-full py-2.5 px-1 text-sm text-on-surface placeholder:text-outline/60 outline-none"
+                required
+              />
+            </div>
+
+            {authError && (
+              <div className="flex items-center gap-1.5 px-1 text-xs text-red-600 dark:text-red-400">
+                <span className="material-symbols-outlined text-sm">error_outline</span>
+                {authError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full bg-primary text-on-primary text-sm font-bold py-3 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              {authLoading ? (
+                <span className="material-symbols-outlined animate-spin text-lg">progress_activity</span>
+              ) : (
+                <>
+                  Authenticate
+                  <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                </>
+              )}
+            </button>
+          </form>
         </div>
       </div>
     );
