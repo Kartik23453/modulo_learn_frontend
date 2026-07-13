@@ -48,7 +48,7 @@ export default function ProgressRing({
         y="50%"
         textAnchor="middle"
         dominantBaseline="central"
-        className="font-bold text-on-surface dark:text-white tabular-nums"
+        className="font-bold tabular-nums" fill="var(--color-on-surface)"
         fontSize={size * 0.22}
       >
         {percentage}%
