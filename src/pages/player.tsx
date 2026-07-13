@@ -295,32 +295,7 @@ export default function Player() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-              <div className="glass-panel p-md rounded-xl neu-flat flex flex-col justify-between group">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-[10px] font-bold text-on-background/50 uppercase tracking-widest mb-1">Efficiency Metrics</p>
-                    <h3 className="text-2xl font-extrabold text-on-surface">
-                      {lectureCount > 0 && progress?.deadline
-                        ? ((lectureCount - completedCount) / Math.max(1, (new Date(progress.deadline).getTime() - Date.now()) / 86400000)).toFixed(1)
-                        : "—"} <span className="text-sm font-medium opacity-50">LEC/DAY</span>
-                    </h3>
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-success/20 flex items-center justify-center text-success border border-success/20">
-                    <span className="material-symbols-outlined text-2xl">monitoring</span>
-                  </div>
-                </div>
-                <div className="mt-6">
-                  <div className="flex justify-between text-[11px] font-bold mb-2">
-                    <span className="text-on-background/60">PROGRESSION_RATE</span>
-                    <span className="text-success">{pct}%</span>
-                  </div>
-                  <div className="h-2 bg-black/40 rounded-full overflow-hidden neu-pressed">
-                    <div className="h-full bg-success transition-all duration-1000" style={{ width: `${pct}%` }}></div>
-                  </div>
-                </div>
-              </div>
-              <div className="glass-panel p-md rounded-xl neu-flat flex flex-col justify-between group">
+            <div className="glass-panel p-md rounded-xl neu-flat flex flex-col justify-between group">
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="text-[10px] font-bold text-on-background/50 uppercase tracking-widest mb-1">Target Completion</p>
@@ -342,7 +317,6 @@ export default function Player() {
                 </div>
               </div>
             </div>
-          </div>
 
           <aside className="lg:col-span-4 glass-panel rounded-xl flex flex-col border border-white/10 overflow-hidden neu-flat">
             <div className="p-md border-b border-white/10 flex justify-between items-center bg-black/20">
